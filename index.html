@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario de Macroeconomía</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.3);
+            height: 8px;
+            border-radius: 4px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: #4ade80;
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .question-container {
+            display: none;
+        }
+
+        .question-container.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .question-number {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 1.2em;
+            color: #333;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 18px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .option:hover {
+            background: #e9ecef;
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            background: #667eea;
+            border-color: #667eea;
+            color: white;
+        }
+
+        .option-letter {
+            background: white;
+            color: #667eea;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .option.selected .option-letter {
+            background: #764ba2;
+            color: white;
+        }
+
+        .option-text {
+            flex: 1;
+            line-height: 1.5;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .btn-secondary:hover {
+            background: #dee2e6;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .results-container {
+            display: none;
+        }
+
+        .results-container.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .score-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .score-number {
+            font-size: 4em;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .score-text {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .errors-section {
+            margin-top: 30px;
+        }
+
+        .errors-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .error-item {
+            background: #fff5f5;
+            border-left: 4px solid #ef4444;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+
+        .error-question {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .error-answer {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 6px;
+        }
+
+        .error-wrong {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .error-correct {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .error-label {
+            font-weight: 600;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .start-screen {
+            text-align: center;
+            padding: 60px 40px;
+        }
+
+        .start-screen h2 {
+            color: #333;
+            font-size: 2em;
+            margin-bottom: 20px;
+        }
+
+        .start-screen p {
+            color: #666;
+            font-size: 1.1em;
+            margin-bottom: 40px;
+            line-height: 1.8;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .no-errors {
+            background: #dcfce7;
+            color: #166534;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            font-size: 1.2em;
+        }
+
+        .emoji {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Cuestionario de Macroeconomía</h1>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- Pantalla de inicio -->
+            <div id="startScreen" class="start-screen">
+                <h2>¡Bienvenido!</h2>
+                <p>Este cuestionario contiene <strong id="totalQuestions">0</strong> preguntas de opción múltiple sobre macroeconomía. Las preguntas y opciones se presentarán en orden aleatorio cada vez que inicies el cuestionario.</p>
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalQuestionsCard">0</div>
+                        <div class="stat-label">Preguntas</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">⏱️</div>
+                        <div class="stat-label">Sin límite de tiempo</div>
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="startQuiz()" style="padding: 15px 50px; font-size: 1.1em;">Comenzar Cuestionario</button>
+            </div>
+
+            <!-- Preguntas -->
+            <div id="questionsContainer"></div>
+
+            <!-- Navegación -->
+            <div id="navigationButtons" class="navigation" style="display: none;">
+                <button class="btn btn-secondary" id="prevBtn" onclick="previousQuestion()">← Anterior</button>
+                <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()">Siguiente →</button>
+                <button class="btn btn-primary" id="finishBtn" onclick="finishQuiz()" style="display: none;">Finalizar Cuestionario</button>
+            </div>
+
+            <!-- Resultados -->
+            <div id="resultsContainer" class="results-container">
+                <div class="score-card">
+                    <div class="score-text">Tu puntuación</div>
+                    <div class="score-number" id="scoreNumber">0%</div>
+                    <div class="score-text"><span id="correctCount">0</span> de <span id="totalCount">0</span> correctas</div>
+                </div>
+
+                <div id="errorsSection" class="errors-section"></div>
+
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="btn btn-primary" onclick="restartQuiz()" style="padding: 15px 50px; font-size: 1.1em;">Reiniciar Cuestionario</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "Además del consumo privado los componentes de la demanda agregada son:",
+                options: [
+                    "La inversión privada, la demanda de dinero y la oferta monetaria.",
+                    "La inversión privada, la demanda de dinero y la inflación esperada.",
+                    "La inversión privada, el gasto público y las exportaciones netas.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 2
+            },
+            {
+                question: "La curva de oferta agregada clásica (largo plazo) es vertical, lo que indica que se ofrece:",
+                options: [
+                    "Distinta cantidad de bienes ante cambios de nivel precios.",
+                    "Una cantidad variable de bienes de acuerdo al precio de los salarios monetarios.",
+                    "La misma cantidad de bienes cualquiera que sea el nivel de precios.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 2
+            },
+            {
+                question: "El nivel de producción correspondiente al pleno empleo de la población activa se denomina:",
+                options: [
+                    "PBI estacional",
+                    "PBI friccional",
+                    "PIB potencial",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 2
+            },
+            {
+                question: "La curva de Phillips es una relación:",
+                options: [
+                    "Inversa entre la tasa de desempleo y la inflación de los salarios monetarios.",
+                    "Directa entre inflación y desempleo.",
+                    "Inversa entre tasa de desempleo y el PBI potencial.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 0
+            },
+            {
+                question: "La oferta monetaria real está determinada por:",
+                options: [
+                    "La oferta monetaria nominal dividida el porcentaje de inflación esperado.",
+                    "La oferta monetaria nominal multiplicada por el nivel precios vigente.",
+                    "La oferta monetaria nominal dividida el nivel general de precios vigente.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 2
+            },
+            {
+                question: "Hay estanflación cuando existe:",
+                options: [
+                    "Alto nivel de desempleo con alta productividad del trabajo.",
+                    "Alto nivel de desempleo con una elevada inflación.",
+                    "Alta inflación con alta productividad del trabajo.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 1
+            },
+            {
+                question: "En un sistema de tipo de cambio variable:",
+                options: [
+                    "El tipo de cambio se determina por la política fiscal.",
+                    "El tipo de cambio se ajusta a través de la tasa de interés.",
+                    "El tipo de cambio fluctúa debido a la oferta y demanda de divisas.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 2
+            },
+            {
+                question: "El tipo de cambio es:",
+                options: [
+                    "El valor técnico de los títulos públicos.",
+                    "El precio de una moneda expresado en otra.",
+                    "El valor nominal de un título público.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 1
+            },
+            {
+                question: "Mayor cantidad de exportaciones de bienes respecto de las importaciones de bienes implica:",
+                options: [
+                    "Un déficit de la balanza comercial.",
+                    "Un superávit de la balanza comercial.",
+                    "Un déficit del presupuesto del estado nacional.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 1
+            },
+            {
+                question: "El tesoro de la nación ha decidido vender bonos de la deuda pública. En el corto plazo:",
+                options: [
+                    "Disminuye el nivel de producción al subir las tasas de interés.",
+                    "Eleva el nivel de producción y aumenta las tasas de interés.",
+                    "Mantiene constante el nivel de producción y suben las tasas de interés.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 0
+            },
+            {
+                question: "El gobierno nacional ha decidido incrementar el gasto en obra pública. Esta situación produce en el corto plazo:",
+                options: [
+                    "Aumenta la producción y bajan las tasas de interés.",
+                    "Aumenta la producción y se incrementa la tasa de interés.",
+                    "Disminuye la tasa de interés y el nivel de producción.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 1
+            },
+            {
+                question: "Una expansión fiscal con tipos de cambio fijos:",
+                options: [
+                    "Disminuye la renta de equilibrio.",
+                    "Obliga al Banco Central a vender divisas.",
+                    "Aumenta la renta de equilibrio.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 2
+            },
+            {
+                question: "La balanza de pagos es:",
+                options: [
+                    "El registro de las exportaciones de un país.",
+                    "Es el registro de los préstamos otorgados por un país.",
+                    "El registro de las importaciones de un país.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 3
+            },
+            {
+                question: "Una expansión monetaria con tipos de cambio variable:",
+                options: [
+                    "Disminuye la renta de equilibrio.",
+                    "No altera la renta de equilibrio.",
+                    "Aumenta la renta de equilibrio.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 2
+            },
+            {
+                question: "Un tipo de cambio real con valor superior a la unidad implica que:",
+                options: [
+                    "Nuestros bienes son relativamente más caros que los extranjeros.",
+                    "Nuestros bienes son relativamente más baratos que los extranjeros.",
+                    "Nuestros bienes no son relativamente más baratos ni más caros que los extranjeros.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 1
+            },
+            {
+                question: "El PIB se obtiene sumando:",
+                options: [
+                    "El valor de todos los bienes y servicios producidos.",
+                    "El valor añadido en cada fase de producción de todos los bienes y servicios.",
+                    "El valor de los bienes producidos en cada fase de producción.",
+                    "El valor añadido de los servicios.",
+                    "Ninguna de las alternativas anteriores."
+                ],
+                correct: 1
+            },
+            {
+                question: "En relación a la producción tendencial y real (o efectiva):",
+                options: [
+                    "Una expansión muestra un aumento del PBI nominal.",
+                    "Puede existir un período de recesión aún cuando el PBI nominal crece.",
+                    "El PBI tendencial fluctúa año a año dependiendo los niveles de desempleo.",
+                    "Un período de crecimiento consiste en el aumento del PBI tendencial a largo plazo.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 3
+            },
+            {
+                question: "En el corto plazo:",
+                options: [
+                    "Un aumento de la demanda agregada provoca aumento en el nivel de precios.",
+                    "Una disminución de la demanda agregada provoca aumento en el nivel de precios.",
+                    "Los cambios en la demanda agregada sólo provocan cambios en el nivel de producción.",
+                    "Los cambios en la demanda agregada no provocan cambios en el nivel de precios.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 2
+            },
+            {
+                question: "En largo plazo:",
+                options: [
+                    "Un aumento de la demanda agregada provoca aumento en el nivel de precios.",
+                    "Una disminución de la demanda agregada provoca aumento en el nivel de precios.",
+                    "Los cambios en la demanda agregada sólo provocan cambios en el nivel de producción.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 0
+            },
+            {
+                question: "Respecto de los objetivos de política económica:",
+                options: [
+                    "La inflación es el aumento de precios de algunos bienes en particular.",
+                    "Cuando hablamos de \"Crecimiento\" nos referimos al incremento del PBI nominal de un año a otro.",
+                    "Cuando hablamos de \"Crecimiento\" nos referimos al incremento del PBI real de un año a otro.",
+                    "En períodos de \"Crecimiento\" el desempleo aumenta.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 2
+            },
+            {
+                question: "En un sistema de tipos de cambio fijos:",
+                options: [
+                    "El tipo de cambio se determina por la política fiscal.",
+                    "Los bancos centrales compran y venden divisas para mantener un determinado valor del tipo de cambio.",
+                    "El tipo de cambio fluctúa debido a la oferta y demanda de divisas.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 1
+            },
+            {
+                question: "A muy largo plazo, los tipos de cambio:",
+                options: [
+                    "Se ajustan para igualar el costo real de los bienes en los distintos países.",
+                    "En un país determinado descienden inexorablemente.",
+                    "Se ajustan por disposiciones legales.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 0
+            },
+            {
+                question: "Una suba de la tasa de interés en un supuesto de movilidad perfecta del capital:",
+                options: [
+                    "Genera un déficit de la balanza de pagos.",
+                    "Genera un aumento de las donaciones del extranjero.",
+                    "Genera un superávit de la balanza de pagos.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 2
+            },
+            {
+                question: "Un aumento de las exportaciones netas:",
+                options: [
+                    "Traslada la curva LM hacia la derecha.",
+                    "Traslada la curva LM hacia la izquierda.",
+                    "Traslada la curva IS hacia la derecha.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 0
+            },
+            {
+                question: "El efecto expulsión en un sistema de cambio flexible se produce por:",
+                options: [
+                    "Un aumento de la oferta monetaria.",
+                    "Una apreciación de nuestra moneda.",
+                    "Una depreciación de nuestra moneda.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 0
+            },
+            {
+                question: "La balanza de pagos es:",
+                options: [
+                    "El registro de las exportaciones de un país.",
+                    "El registro de las transacciones de los residentes de un país con el resto del mundo.",
+                    "El registro de las importaciones de un país.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 1
+            },
+            {
+                question: "Con movilidad perfecta del capital y un tipo de cambio fijo:",
+                options: [
+                    "Hace plenamente eficaz una política monetaria.",
+                    "Hace impotente una política monetaria.",
+                    "No afecta a la política monetaria.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 1
+            },
+            {
+                question: "Una expansión fiscal con un sistema de tipos de cambio variables:",
+                options: [
+                    "Disminuye la renta de equilibrio.",
+                    "No altera la renta de equilibrio.",
+                    "Aumenta la renta de equilibrio.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 1
+            },
+            {
+                question: "Una expansión monetaria con un sistema de tipos de cambio fijo:",
+                options: [
+                    "Disminuye la renta de equilibrio.",
+                    "No altera la renta de equilibrio.",
+                    "Aumenta la renta de equilibrio.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 1
+            },
+            {
+                question: "La curva IS tiene pendiente NEGATIVA porque:",
+                options: [
+                    "La tasa de interés es decreciente frente a aumentos del PBI.",
+                    "Un aumento de la producción debe ir acompañado de un incremento de la tasa de interés.",
+                    "La inversión es una función decreciente de la tasa de interés.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 2
+            },
+            {
+                question: "La cuenta corriente en comercio exterior registra las transacciones de:",
+                options: [
+                    "Las exportaciones de un país.",
+                    "De los residentes de un país con el resto del mundo.",
+                    "De bienes, servicios y las transferencias de un país con el mundo.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 2
+            },
+            {
+                question: "Una expansión fiscal con un modelo de oferta agregada keynesiana (corto plazo) generará:",
+                options: [
+                    "Desempleo y caída de los niveles de producción.",
+                    "Aumento de los niveles de producción manteniéndose constante el nivel general de precios.",
+                    "Aumento del nivel general de precios manteniéndose constante el nivel de producción.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 1
+            },
+            {
+                question: "Un tipo cambio real ALTO (Mayor a la unidad) favorecerá:",
+                options: [
+                    "Las importaciones porque nuestros bienes se vuelven relativamente más caros.",
+                    "El incremento del gasto del estado inexorablemente.",
+                    "Las exportaciones porque nuestros bienes se vuelven relativamente más baratos.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 2
+            },
+            {
+                question: "En la balanza de pagos, ¿qué tipo de transacciones se registran en la cuenta de capital?",
+                options: [
+                    "El comercio de bienes y el ingreso primario (intereses y dividendos).",
+                    "El gasto en viajes al exterior (turismo) y las remesas de trabajadores.",
+                    "Las ventas y compras de activos, como acciones, bonos, depósitos bancarios y préstamos, además de las operaciones sobre la tierra.",
+                    "Las transferencias netas que no registran una compra o venta de bienes."
+                ],
+                correct: 2
+            },
+            {
+                question: "Si un país registra un déficit en su cuenta corriente, ¿cómo debe financiarse ese déficit para que las cuentas externas se salden?",
+                options: [
+                    "Debe tener un superávit de la balanza de pagos.",
+                    "Debe registrar un superávit en la cuenta de capital o utilizar sus reservas de divisas.",
+                    "Debe emitir dinero para depreciar la moneda.",
+                    "Debe aumentar el gasto nacional para impulsar las importaciones."
+                ],
+                correct: 1
+            },
+            {
+                question: "En un sistema de tipo de cambio fijo, si existe un exceso de demanda de divisas (por ejemplo, Dólares), ¿cómo interviene el banco central para mantener el precio fijo de la divisa?",
+                options: [
+                    "Compra dólares, aumentando sus reservas para provocar una apreciación.",
+                    "No interviene, permitiendo que el tipo de cambio flote libremente.",
+                    "Vende sus reservas de divisas para satisfacer el exceso de demanda y evitar que la moneda nacional se deprecie.",
+                    "Reduce la tasa de interés nacional por debajo de la tasa de interés mundial."
+                ],
+                correct: 2
+            },
+            {
+                question: "Según la teoría de la Paridad del Poder Adquisitivo (PPA), ¿qué significa que el tipo de cambio real (R) sea igual a 1?",
+                options: [
+                    "Que el comercio internacional está perfectamente equilibrado (exportaciones = importaciones).",
+                    "Que el tipo de cambio nominal ha sido fijado por las autoridades.",
+                    "Que el poder de compra de la unidad monetaria nacional es idéntico al poder de compra de la misma cantidad de moneda en el extranjero.",
+                    "Que el país necesita una devaluación para mejorar su balanza comercial."
+                ],
+                correct: 2
+            },
+            {
+                question: "Dado el nivel de oferta monetaria nominal, precios altos significan una oferta monetaria real:",
+                options: [
+                    "Baja.",
+                    "Alta.",
+                    "Creciente.",
+                    "Decreciente."
+                ],
+                correct: 0
+            },
+            {
+                question: "En el caso keynesiano, un aumento de la cantidad nominal de dinero:",
+                options: [
+                    "Disminuye el nivel de producción de equilibrio.",
+                    "Eleva el nivel de producción de equilibrio.",
+                    "No modifica la producción de equilibrio."
+                ],
+                correct: 1
+            },
+            {
+                question: "En el caso clásico, un aumento de la cantidad nominal de dinero:",
+                options: [
+                    "Disminuye el nivel de precios de equilibrio.",
+                    "Eleva el nivel de precios de equilibrio.",
+                    "No modifica la producción ni el nivel de precios de equilibrio."
+                ],
+                correct: 1
+            },
+            {
+                question: "Se produce un efecto-expulsión cuando un incremento del gasto público:",
+                options: [
+                    "Mantiene neutro la variación del gasto privado.",
+                    "Eleva el gasto del sector privado.",
+                    "Reduce el gasto del sector privado."
+                ],
+                correct: 2
+            },
+            {
+                question: "Ante una disminución de las tasas impositivas:",
+                options: [
+                    "No se desplaza la curva de la demanda agregada.",
+                    "La curva de la demanda agregada se desplaza hacia arriba y a la derecha.",
+                    "La curva de la demanda cambia de pendiente."
+                ],
+                correct: 1
+            },
+            {
+                question: "El desempleo friccional corresponde:",
+                options: [
+                    "A un porcentaje superior a la media histórica.",
+                    "A los trabajadores que cumplen horas extras.",
+                    "A trabajadores que están cambiando de empleo."
+                ],
+                correct: 2
+            },
+            {
+                question: "El modelo de trabajadores internos y externos contribuye a:",
+                options: [
+                    "La rigidez de la productividad del trabajo.",
+                    "La rigidez de los salarios.",
+                    "La flexibilidad del ajuste de los salarios monetarios."
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Por qué la curva de Demanda Agregada (DA) tiene una pendiente negativa?",
+                options: [
+                    "Un aumento en el nivel de precios reduce el gasto de inversión.",
+                    "Un aumento en el nivel de precios aumenta la oferta monetaria real (M/P), lo que incrementa el gasto.",
+                    "Un aumento en el nivel de precios reduce la oferta monetaria real (M/P), lo que disminuye el gasto.",
+                    "Un aumento en el nivel de precios incrementa la producción."
+                ],
+                correct: 2
+            },
+            {
+                question: "¿Qué efecto tiene un aumento en la oferta monetaria nominal (M) sobre la curva de Demanda Agregada (DA)?",
+                options: [
+                    "Desplaza la curva DA hacia la izquierda.",
+                    "Desplaza la curva DA hacia la derecha.",
+                    "No tiene ningún efecto sobre la curva DA.",
+                    "Cambia la pendiente de la curva DA."
+                ],
+                correct: 1
+            },
+            {
+                question: "El equilibrio macroeconómico se determina por:",
+                options: [
+                    "El punto donde el desempleo es cero.",
+                    "La intersección de la curva de Phillips con la curva de OA.",
+                    "La intersección de las curvas de Oferta Agregada (OA) y Demanda Agregada (DA), que define el nivel de producción y el nivel de precios.",
+                    "El nivel de precios fijado por el gobierno."
+                ],
+                correct: 2
+            },
+            {
+                question: "La estanflación, caracterizada por alta inflación y alto desempleo, se explica en el modelo de Oferta y Demanda Agregadas principalmente por:",
+                options: [
+                    "Un aumento inesperado en la demanda agregada.",
+                    "Una política monetaria contractiva.",
+                    "Un trastorno adverso de la oferta (como un aumento en el precio del petróleo), que desplaza la curva de OA hacia la izquierda.",
+                    "Expectativas de inflación decrecientes."
+                ],
+                correct: 2
+            },
+            {
+                question: "Un trastorno favorable de la oferta, como los avances tecnológicos, tiene el siguiente efecto en la economía:",
+                options: [
+                    "Desplaza la curva de oferta agregada hacia la izquierda, aumentando los precios y reduciendo la producción.",
+                    "Desplaza la curva de demanda agregada hacia la derecha, aumentando los precios y la producción.",
+                    "Desplaza la curva de oferta agregada hacia la derecha, lo que resulta en mayor producción y menores precios.",
+                    "No tiene impacto en el nivel de precios, solo en el desempleo."
+                ],
+                correct: 2
+            },
+            {
+                question: "El modelo que presentamos IS-LM constituye el núcleo de la macroeconomía a:",
+                options: [
+                    "Corto Plazo.",
+                    "Mediano Plazo.",
+                    "Largo Plazo.",
+                    "Sin tener en cuenta el aspecto temporal."
+                ],
+                correct: 0
+            },
+            {
+                question: "La curva IS describe las combinaciones de renta y tipos de interés con las que:",
+                options: [
+                    "El mercado de dinero se encuentra en equilibrio.",
+                    "El mercado de bienes se encuentra en equilibrio.",
+                    "Los precios igualan a la producción."
+                ],
+                correct: 1
+            },
+            {
+                question: "La curva LM describe las combinaciones de renta y tipos de interés con las que:",
+                options: [
+                    "El mercado de dinero se encuentra en equilibrio.",
+                    "El mercado de bienes se encuentra en equilibrio.",
+                    "Los precios igualan a la producción."
+                ],
+                correct: 0
+            },
+            {
+                question: "Las curvas IS y LM generan conjuntamente:",
+                options: [
+                    "La curva de la Demanda Agregada.",
+                    "La oferta agregada.",
+                    "El gasto autónomo de una economía."
+                ],
+                correct: 0
+            },
+            {
+                question: "La curva IS tiene pendiente:",
+                options: [
+                    "Positiva.",
+                    "Negativa.",
+                    "Cambia de pendiente de acuerdo a la tasa de interés."
+                ],
+                correct: 1
+            },
+            {
+                question: "La curva LM tiene pendiente:",
+                options: [
+                    "Positiva.",
+                    "Negativa.",
+                    "Cambia de pendiente de acuerdo a la tasa de interés."
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué acción provocaría un desplazamiento de la curva IS hacia la derecha?",
+                options: [
+                    "Una reducción en el gasto público autónomo.",
+                    "Un aumento en los impuestos.",
+                    "Un aumento en el gasto autónomo, como por ejemplo un incremento en el gasto gubernamental.",
+                    "Una política monetaria contractiva."
+                ],
+                correct: 2
+            },
+            {
+                question: "La curva de oferta agregada keynesiana (corto plazo) es plana u horizontal, lo que indica que se ofrece:",
+                options: [
+                    "Distinta cantidad de bienes ante cambios del nivel de precios.",
+                    "Una cantidad variable de bienes de acuerdo al precio de los salarios monetarios.",
+                    "La misma cantidad de bienes cualquiera que sea el nivel de precios.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 3
+            },
+            {
+                question: "El nivel de desempleo correspondiente al PIB potencial de una economía se denomina:",
+                options: [
+                    "Desempleo estacional.",
+                    "Desempleo friccional.",
+                    "Desempleo indeterminado.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 1
+            },
+            {
+                question: "La curva de Phillips muestra la relación entre:",
+                options: [
+                    "Inversa entre tasa de desempleo y la inflación de los salarios monetarios.",
+                    "Directa entre inflación y desempleo.",
+                    "Inversa entre tasa de desempleo y el PBI potencial.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 0
+            },
+            {
+                question: "La oferta monetaria nominal está determinada por:",
+                options: [
+                    "La oferta monetaria real dividida al porcentaje de inflación esperado.",
+                    "La oferta monetaria real multiplicada por nivel de desempleo vigente.",
+                    "La oferta monetaria real dividida al nivel de demanda de bienes del sector privado.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 3
+            },
+            {
+                question: "En un sistema de tipo de cambio fijos:",
+                options: [
+                    "El tipo de cambio se determina por la política fiscal.",
+                    "El tipo de cambio se ajusta a través de la tasa de interés.",
+                    "El tipo de cambio fluctúa debido a la oferta y demanda de divisas.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 3
+            },
+            {
+                question: "Un tipo cambio real BAJO (por debajo de la unidad) favorecerá:",
+                options: [
+                    "Las importaciones porque nuestros bienes se vuelven relativamente más caros.",
+                    "El incremento del gasto del estado inexorablemente.",
+                    "Las exportaciones porque nuestros bienes se vuelven relativamente más baratos.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 0
+            },
+            {
+                question: "Mayor cantidad de importaciones de bienes respecto de las exportaciones de bienes implica:",
+                options: [
+                    "Un déficit de la balanza comercial.",
+                    "Un superávit de la balanza comercial.",
+                    "Un déficit del presupuesto del estado nacional.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 0
+            },
+            {
+                question: "El tesoro de la nación ha decidido comprar bonos de la deuda pública. En el corto plazo:",
+                options: [
+                    "Disminuye el nivel de producción al subir las tasas de interés.",
+                    "Eleva el nivel de producción y disminuyen las tasas de interés.",
+                    "Mantiene constante el nivel de producción y suben las tasas de interés.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 1
+            },
+            {
+                question: "Una expansión fiscal con tipos de cambio variable:",
+                options: [
+                    "Disminuye la renta de equilibrio.",
+                    "Obliga al Banco Central a vender divisas.",
+                    "Aumenta la renta de equilibrio.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 3
+            },
+            {
+                question: "La curva LM tiene pendiente positiva porque para conservar el equilibrio en el mercado de dinero:",
+                options: [
+                    "La tasa de interés es decreciente frente a aumentos del PBI.",
+                    "Un aumento de la producción debe ir acompañado de un incremento de la tasa de interés.",
+                    "Un aumento de la tasa de interés debe ir acompañado de una disminución del ingreso.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 1
+            },
+            {
+                question: "En relación a la producción tendencial y real (o efectiva):",
+                options: [
+                    "Puede existir un periodo de recesión aún cuando el PBI nominal crece.",
+                    "Una expansión muestra un aumento del PBI nominal.",
+                    "El PBI tendencial fluctúa año a año dependiendo de los niveles de desempleo.",
+                    "Ninguna de las anteriores."
+                ],
+                correct: 0
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        let shuffledQuestions = [];
+
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        function shuffleOptions(question) {
+            const indices = question.options.map((_, i) => i);
+            const shuffledIndices = shuffleArray(indices);
+            
+            return {
+                ...question,
+                options: shuffledIndices.map(i => question.options[i]),
+                correct: shuffledIndices.indexOf(question.correct)
+            };
+        }
+
+        function startQuiz() {
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('navigationButtons').style.display = 'flex';
+            
+            // Aleatorizar preguntas y opciones
+            shuffledQuestions = shuffleArray(questions).map(q => shuffleOptions(q));
+            userAnswers = new Array(shuffledQuestions.length).fill(null);
+            currentQuestionIndex = 0;
+            
+            renderQuestions();
+            showQuestion(0);
+            updateProgress();
+        }
+
+        function renderQuestions() {
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = '';
+            
+            shuffledQuestions.forEach((q, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question-container';
+                questionDiv.id = `question-${index}`;
+                
+                const optionsHTML = q.options.map((option, optIndex) => `
+                    <div class="option" onclick="selectOption(${index}, ${optIndex})">
+                        <div class="option-letter">${String.fromCharCode(65 + optIndex)}</div>
+                        <div class="option-text">${option}</div>
+                    </div>
+                `).join('');
+                
+                questionDiv.innerHTML = `
+                    <div class="question-number">Pregunta ${index + 1} de ${shuffledQuestions.length}</div>
+                    <div class="question-text">${q.question}</div>
+                    <div class="options" id="options-${index}">
+                        ${optionsHTML}
+                    </div>
+                `;
+                
+                container.appendChild(questionDiv);
+            });
+        }
+
+        function showQuestion(index) {
+            document.querySelectorAll('.question-container').forEach(q => q.classList.remove('active'));
+            document.getElementById(`question-${index}`).classList.add('active');
+            
+            // Actualizar estado de los botones
+            document.getElementById('prevBtn').disabled = index === 0;
+            
+            if (index === shuffledQuestions.length - 1) {
+                document.getElementById('nextBtn').style.display = 'none';
+                document.getElementById('finishBtn').style.display = 'block';
+            } else {
+                document.getElementById('nextBtn').style.display = 'block';
+                document.getElementById('finishBtn').style.display = 'none';
+            }
+            
+            // Restaurar selección si existe
+            if (userAnswers[index] !== null) {
+                const options = document.querySelectorAll(`#options-${index} .option`);
+                options[userAnswers[index]].classList.add('selected');
+            }
+            
+            updateProgress();
+        }
+
+        function selectOption(questionIndex, optionIndex) {
+            // Remover selección anterior
+            const options = document.querySelectorAll(`#options-${questionIndex} .option`);
+            options.forEach(opt => opt.classList.remove('selected'));
+            
+            // Agregar nueva selección
+            options[optionIndex].classList.add('selected');
+            userAnswers[questionIndex] = optionIndex;
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < shuffledQuestions.length - 1) {
+                currentQuestionIndex++;
+                showQuestion(currentQuestionIndex);
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                showQuestion(currentQuestionIndex);
+            }
+        }
+
+        function updateProgress() {
+            const answeredCount = userAnswers.filter(a => a !== null).length;
+            const progress = (answeredCount / shuffledQuestions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function finishQuiz() {
+            // Verificar si hay preguntas sin responder
+            const unanswered = userAnswers.filter(a => a === null).length;
+            if (unanswered > 0) {
+                if (!confirm(`Tienes ${unanswered} pregunta(s) sin responder. ¿Deseas finalizar de todos modos?`)) {
+                    return;
+                }
+            }
+            
+            calculateResults();
+        }
+
+        function calculateResults() {
+            let correctCount = 0;
+            const errors = [];
+            
+            shuffledQuestions.forEach((q, index) => {
+                const userAnswer = userAnswers[index];
+                if (userAnswer === q.correct) {
+                    correctCount++;
+                } else {
+                    errors.push({
+                        question: q.question,
+                        userAnswer: userAnswer !== null ? q.options[userAnswer] : "No respondida",
+                        correctAnswer: q.options[q.correct]
+                    });
+                }
+            });
+            
+            showResults(correctCount, errors);
+        }
+
+        function showResults(correctCount, errors) {
+            document.getElementById('questionsContainer').style.display = 'none';
+            document.getElementById('navigationButtons').style.display = 'none';
+            document.getElementById('resultsContainer').classList.add('active');
+            
+            const percentage = Math.round((correctCount / shuffledQuestions.length) * 100);
+            document.getElementById('scoreNumber').textContent = percentage + '%';
+            document.getElementById('correctCount').textContent = correctCount;
+            document.getElementById('totalCount').textContent = shuffledQuestions.length;
+            
+            const errorsSection = document.getElementById('errorsSection');
+            
+            if (errors.length === 0) {
+                errorsSection.innerHTML = `
+                    <div class="no-errors">
+                        <div class="emoji">🎉</div>
+                        <div>¡Perfecto! Respondiste todas las preguntas correctamente.</div>
+                    </div>
+                `;
+            } else {
+                let errorsHTML = `<h2>📝 Preguntas incorrectas (${errors.length})</h2>`;
+                
+                errors.forEach((error, index) => {
+                    errorsHTML += `
+                        <div class="error-item">
+                            <div class="error-question">${index + 1}. ${error.question}</div>
+                            <div class="error-answer error-wrong">
+                                <span class="error-label">❌ Tu respuesta:</span>
+                                ${error.userAnswer}
+                            </div>
+                            <div class="error-answer error-correct">
+                                <span class="error-label">✅ Respuesta correcta:</span>
+                                ${error.correctAnswer}
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                errorsSection.innerHTML = errorsHTML;
+            }
+        }
+
+        function restartQuiz() {
+            document.getElementById('resultsContainer').classList.remove('active');
+            document.getElementById('startScreen').style.display = 'block';
+            document.getElementById('questionsContainer').style.display = 'block';
+            currentQuestionIndex = 0;
+            userAnswers = [];
+            shuffledQuestions = [];
+        }
+
+        // Inicializar
+        document.getElementById('totalQuestions').textContent = questions.length;
+        document.getElementById('totalQuestionsCard').textContent = questions.length;
+    </script>
+</body>
+</html>
